@@ -51,7 +51,6 @@ def draw_3d_box_with_size(h_val, w_val, d_val, h_qty, w_qty, d_qty, color, m_d, 
         
         ax.text(-off, 0, total_h/2, f"H:{total_h:.1f}", color='green', fontsize=fs, fontweight='bold', path_effects=txt_style, zorder=100)
         ax.text(total_w/2, -off, 0, f"W:{total_w:.1f}", color='red', fontsize=fs, fontweight='bold', path_effects=txt_style, zorder=100)
-        # 修正：図面ラベルの四角（文字化け）を消すため「D」表記に変更
         ax.text(total_w + off, total_d/2, 0, f"D:{total_d:.1f}", color='blue', fontsize=fs, fontweight='bold', path_effects=txt_style, zorder=100)
         
         max_dim = max(total_w, total_d, total_h, 100)
@@ -169,67 +168,51 @@ else: p_w, p_d, p_h = g_d, g_h, g_w
 
 pal_size, h_limit = 1100.0, 1600.0
 num_h = int(h_limit // p_h) if p_h > 0 else 0
-pattern = st.selectbox("積み付け方", ["ブロック積み", "風車積み", "窓積み", "組み方チェック指定"], key="pal_patt")
+pattern = st.selectbox("積み付け方", ["ブロック積み", "風車積み", "窓積み", "組数チェック指定"], key="pal_patt")
 
-# 組数指定チェックボックス（イメージ図に重ねて表示）
+# 組数指定チェックボックス（排他的に1つ選択してその配置図を出す）
 chk_c1, chk_c2, chk_c3, chk_c4 = st.columns(4)
-with chk_c1: use_3 = st.checkbox("3つ組", value=(pattern == "組み方チェック指定"), key="pal_chk_3")
-with chk_c2: use_4 = st.checkbox("4つ組（風車組）", value=(pattern in ["風車積み", "組み方チェック指定"]), key="pal_chk_4")
-with chk_c3: use_5 = st.checkbox("5つ組", value=False, key="pal_chk_5")
-with chk_c4: use_6 = st.checkbox("6つ組", value=False, key="pal_chk_6")
+with chk_c1: c3 = st.checkbox("3つ組", key="pal_c3")
+with chk_c2: c4 = st.checkbox("4つ組（風車組）", key="pal_c4")
+with chk_c3: c5 = st.checkbox("5つ組", key="pal_c5")
+with chk_c4: c6 = st.checkbox("6つ組", key="pal_c6")
 
-def build_group_boxes(kind, w, d, pal):
-    res = []
+selected_group = None
+if c3: selected_group = "3つ組"
+elif c4: selected_group = "4つ組（風車組）"
+elif c5: selected_group = "5つ組"
+elif c6: selected_group = "6つ組"
+
+def make_group_layout(kind, w, d, pal):
+    # パレット中央基準で「N箱を1組」とした配置を返す
     if kind == "3つ組":
-        # 3箱をL字/横並びで組むイメージ
-        total_w = w * 2 + d
-        off_x = (pal - total_w) / 2
-        off_y = (pal - max(w, d)) / 2
-        res = [
-            (off_x, off_y, w, d),
-            (off_x + w, off_y, w, d),
-            (off_x + w * 2, off_y, d, w),
-        ]
-    elif kind == "4つ組（風車組）":
-        block_w, block_d = w + d, w + d
-        off_x, off_y = (pal - block_w) / 2, (pal - block_d) / 2
-        res = [
-            (off_x, off_y, w, d),
-            (off_x + w, off_y, d, w),
-            (off_x + d, off_y + w, w, d),
-            (off_x, off_y + d, d, w),
-        ]
-    elif kind == "5つ組":
-        # 中央1箱 + 周囲4箱の十字配置イメージ
-        cx, cy = pal / 2, pal / 2
-        res = [
-            (cx - w / 2, cy - d / 2, w, d),
-            (cx - w / 2, cy - d * 1.5, w, d),
-            (cx - w / 2, cy + d / 2, w, d),
-            (cx - w * 1.5, cy - d / 2, w, d),
-            (cx + w / 2, cy - d / 2, w, d),
-        ]
-    elif kind == "6つ組":
-        # 3×2 ブロック（交互向き）のイメージ
-        off_x = (pal - w * 3) / 2
-        off_y = (pal - d * 2) / 2
-        for r in range(2):
-            for c in range(3):
-                bw, bd = (d, w) if (r + c) % 2 == 1 else (w, d)
-                res.append((off_x + c * w, off_y + r * d, bw, bd))
-    return res
-
-grouped_boxes = []
-if use_3: grouped_boxes.append(("3つ組", "lightgreen", build_group_boxes("3つ組", p_w, p_d, pal_size)))
-if use_4: grouped_boxes.append(("4つ組（風車組）", "skyblue", build_group_boxes("4つ組（風車組）", p_w, p_d, pal_size)))
-if use_5: grouped_boxes.append(("5つ組", "sandybrown", build_group_boxes("5つ組", p_w, p_d, pal_size)))
-if use_6: grouped_boxes.append(("6つ組", "plum", build_group_boxes("6つ組", p_w, p_d, pal_size)))
+        # 縦2・横1（または横2・縦1）で収まりやすいL字系
+        bw, bd = w * 2 + d, max(w, d)
+        ox, oy = (pal - bw) / 2, (pal - bd) / 2
+        return [(ox, oy, w, d), (ox + w, oy, w, d), (ox + w * 2, oy, d, w)], 3
+    if kind == "4つ組（風車組）":
+        bw, bd = w + d, w + d
+        ox, oy = (pal - bw) / 2, (pal - bd) / 2
+        return [(ox, oy, w, d), (ox + w, oy, d, w), (ox + d, oy + w, w, d), (ox, oy + d, d, w)], 4
+    if kind == "5つ組":
+        # 2×2＋中央/端の5箱配置
+        bw, bd = w * 3, d * 2
+        ox, oy = (pal - bw) / 2, (pal - bd) / 2
+        return [
+            (ox, oy, w, d), (ox + w, oy, w, d), (ox + w * 2, oy, w, d),
+            (ox, oy + d, w, d), (ox + w, oy + d, w, d),
+        ], 5
+    # 6つ組：3×2
+    bw, bd = w * 3, d * 2
+    ox, oy = (pal - bw) / 2, (pal - bd) / 2
+    return [
+        (ox + c * w, oy + r * d, w, d)
+        for r in range(2) for c in range(3)
+    ], 6
 
 boxes, cpl = [], 0
-if grouped_boxes:
-    for _, _, g_boxes in grouped_boxes:
-        boxes.extend(g_boxes)
-    cpl = sum(len(g_boxes) for _, _, g_boxes in grouped_boxes)
+if selected_group is not None:
+    boxes, cpl = make_group_layout(selected_group, p_w, p_d, pal_size)
 elif pattern == "ブロック積み":
     nx = int(pal_size // p_w) if p_w > 0 else 0
     ny = int(pal_size // p_d) if p_d > 0 else 0
@@ -237,8 +220,8 @@ elif pattern == "ブロック積み":
     for i in range(nx):
         for j in range(ny): boxes.append((off_x + i*p_w, off_y + j*p_d, p_w, p_d)); cpl += 1
 elif pattern == "風車積み":
-    boxes = build_group_boxes("4つ組（風車組）", p_w, p_d, pal_size); cpl = 4
-else:
+    boxes, cpl = make_group_layout("4つ組（風車組）", p_w, p_d, pal_size)
+elif pattern == "窓積み":
     boxes = [(0,0,p_w,p_d), (pal_size-p_w,0,p_w,p_d), (0,pal_size-p_d,p_w,p_d), (pal_size-p_w,pal_size-p_d,p_w,p_d)]; cpl = 4
 
 col1, col2, col3 = st.columns([1, 0.8, 1])
@@ -246,17 +229,7 @@ with col1:
     st.write("#### 俯瞰図")
     fig_p, ax_p = plt.subplots(figsize=(5,5))
     ax_p.add_patch(patches.Rectangle((0, 0), pal_size, pal_size, color='gray', alpha=0.1))
-    if grouped_boxes:
-        for idx, (label, color, g_boxes) in enumerate(grouped_boxes):
-            alpha_val = 0.55 if len(grouped_boxes) > 1 else 0.8
-            for b in g_boxes:
-                ax_p.add_patch(patches.Rectangle((b[0], b[1]), b[2], b[3], edgecolor='black', facecolor=color, alpha=alpha_val, linewidth=1.2))
-            if g_boxes:
-                gx = sum(b[0] + b[2]/2 for b in g_boxes) / len(g_boxes)
-                gy = sum(b[1] + b[3]/2 for b in g_boxes) / len(g_boxes)
-                ax_p.text(gx, gy, label.replace("（風車組）", ""), fontsize=8, fontweight='bold', ha='center', va='center', bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.8))
-    else:
-        for b in boxes: ax_p.add_patch(patches.Rectangle((b[0], b[1]), b[2], b[3], edgecolor='black', facecolor='skyblue', alpha=0.8))
+    for b in boxes: ax_p.add_patch(patches.Rectangle((b[0], b[1]), b[2], b[3], edgecolor='black', facecolor='skyblue', alpha=0.8))
     x_min_lim, x_max_lim, y_min_lim, y_max_lim = -50, pal_size+50, -50, pal_size+50
     if boxes:
         min_x, max_x = min(b[0] for b in boxes), max(b[0] + b[2] for b in boxes)
