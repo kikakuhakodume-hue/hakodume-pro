@@ -73,9 +73,9 @@ if start_point == "商品サイズから設計":
     st.divider(); st.subheader("1️⃣ 商品設計")
     c1, c2 = st.columns(2)
     with c1:
-        v_h = st.number_input("商品 高さ(H)", value=100.0, step=0.1, format="%.1f", key="a1_h")
-        v_w = st.number_input("商品 横幅(W)", value=50.0, step=0.1, format="%.1f", key="a1_w")
         v_d = st.number_input("商品 縦(D)", value=30.0, step=0.1, format="%.1f", key="a1_d")
+        v_w = st.number_input("商品 横幅(W)", value=50.0, step=0.1, format="%.1f", key="a1_w")
+        v_h = st.number_input("商品 高さ(H)", value=100.0, step=0.1, format="%.1f", key="a1_h")
         v_weight = st.number_input("⚖️ 商品単体重量(g)", value=0.0, step=1.0, format="%.1f", key="a1_weight")
         f_d_label = st.selectbox("縦(D)にする辺", ["縦(D)", "横幅(W)", "高さ(H)"], key="a1_fd")
         it_d = v_d if "縦(D)" in f_d_label else (v_w if "横幅" in f_d_label else v_h)
