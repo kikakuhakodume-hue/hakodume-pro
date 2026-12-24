@@ -169,20 +169,75 @@ else: p_w, p_d, p_h = g_d, g_h, g_w
 
 pal_size, h_limit = 1100.0, 1600.0
 num_h = int(h_limit // p_h) if p_h > 0 else 0
-pattern = st.selectbox("積み付け方", ["ブロック積み", "風車積み", "窓積み"], key="pal_patt")
+pattern = st.selectbox("積み付け方", ["ブロック積み", "風車積み", "窓積み", "組み方チェック指定"], key="pal_patt")
+
+# 組数指定チェックボックス（イメージ図に重ねて表示）
+chk_c1, chk_c2, chk_c3, chk_c4 = st.columns(4)
+with chk_c1: use_3 = st.checkbox("3つ組", value=(pattern == "組み方チェック指定"), key="pal_chk_3")
+with chk_c2: use_4 = st.checkbox("4つ組（風車組）", value=(pattern in ["風車積み", "組み方チェック指定"]), key="pal_chk_4")
+with chk_c3: use_5 = st.checkbox("5つ組", value=False, key="pal_chk_5")
+with chk_c4: use_6 = st.checkbox("6つ組", value=False, key="pal_chk_6")
+
+def build_group_boxes(kind, w, d, pal):
+    res = []
+    if kind == "3つ組":
+        # 3箱をL字/横並びで組むイメージ
+        total_w = w * 2 + d
+        off_x = (pal - total_w) / 2
+        off_y = (pal - max(w, d)) / 2
+        res = [
+            (off_x, off_y, w, d),
+            (off_x + w, off_y, w, d),
+            (off_x + w * 2, off_y, d, w),
+        ]
+    elif kind == "4つ組（風車組）":
+        block_w, block_d = w + d, w + d
+        off_x, off_y = (pal - block_w) / 2, (pal - block_d) / 2
+        res = [
+            (off_x, off_y, w, d),
+            (off_x + w, off_y, d, w),
+            (off_x + d, off_y + w, w, d),
+            (off_x, off_y + d, d, w),
+        ]
+    elif kind == "5つ組":
+        # 中央1箱 + 周囲4箱の十字配置イメージ
+        cx, cy = pal / 2, pal / 2
+        res = [
+            (cx - w / 2, cy - d / 2, w, d),
+            (cx - w / 2, cy - d * 1.5, w, d),
+            (cx - w / 2, cy + d / 2, w, d),
+            (cx - w * 1.5, cy - d / 2, w, d),
+            (cx + w / 2, cy - d / 2, w, d),
+        ]
+    elif kind == "6つ組":
+        # 3×2 ブロック（交互向き）のイメージ
+        off_x = (pal - w * 3) / 2
+        off_y = (pal - d * 2) / 2
+        for r in range(2):
+            for c in range(3):
+                bw, bd = (d, w) if (r + c) % 2 == 1 else (w, d)
+                res.append((off_x + c * w, off_y + r * d, bw, bd))
+    return res
+
+grouped_boxes = []
+if use_3: grouped_boxes.append(("3つ組", "lightgreen", build_group_boxes("3つ組", p_w, p_d, pal_size)))
+if use_4: grouped_boxes.append(("4つ組（風車組）", "skyblue", build_group_boxes("4つ組（風車組）", p_w, p_d, pal_size)))
+if use_5: grouped_boxes.append(("5つ組", "sandybrown", build_group_boxes("5つ組", p_w, p_d, pal_size)))
+if use_6: grouped_boxes.append(("6つ組", "plum", build_group_boxes("6つ組", p_w, p_d, pal_size)))
 
 boxes, cpl = [], 0
-if pattern == "ブロック積み":
+if grouped_boxes:
+    for _, _, g_boxes in grouped_boxes:
+        boxes.extend(g_boxes)
+    cpl = sum(len(g_boxes) for _, _, g_boxes in grouped_boxes)
+elif pattern == "ブロック積み":
     nx = int(pal_size // p_w) if p_w > 0 else 0
     ny = int(pal_size // p_d) if p_d > 0 else 0
     off_x, off_y = (pal_size - nx*p_w)/2, (pal_size - ny*p_d)/2
     for i in range(nx):
         for j in range(ny): boxes.append((off_x + i*p_w, off_y + j*p_d, p_w, p_d)); cpl += 1
 elif pattern == "風車積み":
-    block_w, block_d = p_w + p_d, p_w + p_d
-    off_x, off_y = (pal_size - block_w)/2, (pal_size - block_d)/2
-    boxes = [(off_x, off_y, p_w, p_d), (off_x + p_w, off_y, p_d, p_w), (off_x + p_d, off_y + p_w, p_w, p_d), (off_x, off_y + p_d, p_d, p_w)]
-    cpl = 4
+    boxes = build_group_boxes("4つ組（風車組）", p_w, p_d, pal_size); cpl = 4
 else:
     boxes = [(0,0,p_w,p_d), (pal_size-p_w,0,p_w,p_d), (0,pal_size-p_d,p_w,p_d), (pal_size-p_w,pal_size-p_d,p_w,p_d)]; cpl = 4
 
@@ -191,33 +246,38 @@ with col1:
     st.write("#### 俯瞰図")
     fig_p, ax_p = plt.subplots(figsize=(5,5))
     ax_p.add_patch(patches.Rectangle((0, 0), pal_size, pal_size, color='gray', alpha=0.1))
-    for b in boxes: ax_p.add_patch(patches.Rectangle((b[0], b[1]), b[2], b[3], edgecolor='black', facecolor='skyblue', alpha=0.8))
+    if grouped_boxes:
+        for idx, (label, color, g_boxes) in enumerate(grouped_boxes):
+            alpha_val = 0.55 if len(grouped_boxes) > 1 else 0.8
+            for b in g_boxes:
+                ax_p.add_patch(patches.Rectangle((b[0], b[1]), b[2], b[3], edgecolor='black', facecolor=color, alpha=alpha_val, linewidth=1.2))
+            if g_boxes:
+                gx = sum(b[0] + b[2]/2 for b in g_boxes) / len(g_boxes)
+                gy = sum(b[1] + b[3]/2 for b in g_boxes) / len(g_boxes)
+                ax_p.text(gx, gy, label.replace("（風車組）", ""), fontsize=8, fontweight='bold', ha='center', va='center', bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.8))
+    else:
+        for b in boxes: ax_p.add_patch(patches.Rectangle((b[0], b[1]), b[2], b[3], edgecolor='black', facecolor='skyblue', alpha=0.8))
     x_min_lim, x_max_lim, y_min_lim, y_max_lim = -50, pal_size+50, -50, pal_size+50
     if boxes:
         min_x, max_x = min(b[0] for b in boxes), max(b[0] + b[2] for b in boxes)
         min_y, max_y = min(b[1] for b in boxes), max(b[1] + b[3] for b in boxes)
         gap_l, gap_r, gap_f, gap_b = min_x, pal_size-max_x, min_y, pal_size-max_y
-        # 左の隙間 / はみ出し
         if abs(gap_l) > 5:
             lbl_l = f'+{abs(gap_l):.1f}' if gap_l < 0 else f'{gap_l:.1f}'
             ax_p.annotate('', xy=(0, pal_size/2), xytext=(min_x, pal_size/2), arrowprops=dict(arrowstyle='<->', color='red'))
             ax_p.text(min_x/2, pal_size/2, lbl_l, color='red', fontsize=9, fontweight='bold', ha='center', backgroundcolor='white')
-        # 右の隙間 / はみ出し
         if abs(gap_r) > 5:
             lbl_r = f'+{abs(gap_r):.1f}' if gap_r < 0 else f'{gap_r:.1f}'
             ax_p.annotate('', xy=(max_x, pal_size/2), xytext=(pal_size, pal_size/2), arrowprops=dict(arrowstyle='<->', color='red'))
             ax_p.text((max_x + pal_size)/2, pal_size/2, lbl_r, color='red', fontsize=9, fontweight='bold', ha='center', backgroundcolor='white')
-        # 手前の隙間 / はみ出し
         if abs(gap_f) > 5:
             lbl_f = f'+{abs(gap_f):.1f}' if gap_f < 0 else f'{gap_f:.1f}'
             ax_p.annotate('', xy=(pal_size/2, 0), xytext=(pal_size/2, min_y), arrowprops=dict(arrowstyle='<->', color='red'))
             ax_p.text(pal_size/2, min_y/2, lbl_f, color='red', fontsize=9, fontweight='bold', va='center', ha='center', backgroundcolor='white')
-        # 奥の隙間 / はみ出し
         if abs(gap_b) > 5:
             lbl_b = f'+{abs(gap_b):.1f}' if gap_b < 0 else f'{gap_b:.1f}'
             ax_p.annotate('', xy=(pal_size/2, max_y), xytext=(pal_size/2, pal_size), arrowprops=dict(arrowstyle='<->', color='red'))
-            ax_p.text(pal_size/2, (max_y + pal_size)/2, lbl_b, color='red', fontsize=9, fontweight='bold', va='center', ha='center', backgroundcolor='white')
-        # はみ出し時に図の表示範囲を広げる
+            ax_p.text(pal_size/2, (max_y + pal_size)/2, lbl_b, color='red', fontsize=9, fontweight='bold', va='center', backgroundcolor='white')
         x_min_lim = min(-50, min_x - 80)
         x_max_lim = max(pal_size+50, max_x + 80)
         y_min_lim = min(-50, min_y - 80)
