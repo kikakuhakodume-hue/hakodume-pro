@@ -217,9 +217,13 @@ with col2:
     ax_s.set_xlim(0, 500); ax_s.set_ylim(0, h_limit + 100); ax_s.set_xticks([]); ax_s.set_yticks([]); st.pyplot(fig_s)
 
 with col3:
+    pallet_boxes = cpl * num_h
+    pallet_qty = pallet_boxes * total_qty
+    pallet_kg = pallet_boxes * total_kg
     st.subheader("📊 積載データ")
-    st.metric("📦 パレット総数", f"{cpl * num_h} 箱 ({num_h}段)")
-    st.metric("⚖️ パレット総重量", f"{(cpl * num_h) * total_kg:.1f} kg")
+    st.metric("📦 パレット総数", f"{pallet_boxes} 箱 ({num_h}段)")
+    st.metric("🔢 パレット総入り数", f"{pallet_qty} 個")
+    st.metric("⚖️ パレット総重量", f"{pallet_kg:.1f} kg")
     if boxes:
         min_x, max_x = min(b[0] for b in boxes), max(b[0] + b[2] for b in boxes)
         min_y, max_y = min(b[1] for b in boxes), max(b[1] + b[3] for b in boxes)
