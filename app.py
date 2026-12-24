@@ -168,7 +168,7 @@ else: p_w, p_d, p_h = g_d, g_h, g_w
 
 pal_size, h_limit = 1100.0, 1600.0
 num_h = int(h_limit // p_h) if p_h > 0 else 0
-pattern = st.selectbox("積み付け方", ["棒積み", "3つ組", "4つ組（風車組）", "5つ組", "6つ組", "窓積み"], key="pal_patt")
+pattern = st.selectbox("積み付け方", ["棒積み", "3つ組", "4つ組（風車組）", "5つ組", "6つ組"], key="pal_patt")
 
 boxes, cpl = [], 0
 if pattern == "棒積み":
@@ -199,7 +199,7 @@ elif pattern == "5つ組":
         (off_x, off_y + p_d, p_w, p_d), (off_x + p_w, off_y + p_d, p_w, p_d),
     ]
     cpl = 5
-elif pattern == "6つ組":
+else:
     bw, bd = p_w * 3, p_d * 2
     off_x, off_y = (pal_size - bw)/2, (pal_size - bd)/2
     boxes = [
@@ -207,8 +207,6 @@ elif pattern == "6つ組":
         for r in range(2) for c in range(3)
     ]
     cpl = 6
-else:
-    boxes = [(0,0,p_w,p_d), (pal_size-p_w,0,p_w,p_d), (0,pal_size-p_d,p_w,p_d), (pal_size-p_w,pal_size-p_d,p_w,p_d)]; cpl = 4
 
 col1, col2, col3 = st.columns([1, 0.8, 1])
 with col1:
