@@ -179,15 +179,14 @@ if pattern == "棒積み":
     for i in range(nx):
         for j in range(ny): boxes.append((off_x + i*p_w, off_y + j*p_d, p_w, p_d)); cpl += 1
 elif pattern == "3つ組":
-    # 1箱は長面(D)を内側・中心側へ向け、残り2箱は短面(W)を内側へ向けて噛み合わせる配置
-    bw = long_e + short_e
-    bd = max(short_e, short_e * 2)
+    # 1箱は長面を内側（上側2箱側）へ、残り2箱は短面を内側（下側1箱側）へ向けたレンガ状配置
+    bw = max(long_e, short_e * 2)
+    bd = short_e + long_e
     off_x, off_y = (pal_size - bw)/2, (pal_size - bd)/2
-    # 内側（右側）に長面Dを向けた1箱 + 左側に短面Wを向けた2箱
     boxes = [
-        (off_x + short_e, off_y + (bd - short_e)/2, long_e, short_e),
-        (off_x, off_y, short_e, short_e),
-        (off_x, off_y + short_e, short_e, short_e),
+        (off_x + (bw - long_e)/2, off_y, long_e, short_e),                   # 長面を内側に向ける1箱
+        (off_x + (bw - short_e * 2)/2, off_y + short_e, short_e, long_e),    # 短面を内側に向ける箱1
+        (off_x + (bw - short_e * 2)/2 + short_e, off_y + short_e, short_e, long_e),  # 短面を内側に向ける箱2
     ]
     cpl = 3
 elif pattern == "4つ組（風車組）":
