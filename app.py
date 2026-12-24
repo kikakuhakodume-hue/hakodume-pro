@@ -168,10 +168,10 @@ else: p_w, p_d, p_h = g_d, g_h, g_w
 
 pal_size, h_limit = 1100.0, 1600.0
 num_h = int(h_limit // p_h) if p_h > 0 else 0
-pattern = st.selectbox("積み付け方", ["ブロック積み", "3つ組", "4つ組（風車組）", "5つ組", "6つ組", "窓積み"], key="pal_patt")
+pattern = st.selectbox("積み付け方", ["棒積み", "3つ組", "4つ組（風車組）", "5つ組", "6つ組", "窓積み"], key="pal_patt")
 
 boxes, cpl = [], 0
-if pattern == "ブロック積み":
+if pattern == "棒積み":
     nx = int(pal_size // p_w) if p_w > 0 else 0
     ny = int(pal_size // p_d) if p_d > 0 else 0
     off_x, off_y = (pal_size - nx*p_w)/2, (pal_size - ny*p_d)/2
