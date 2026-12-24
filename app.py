@@ -192,23 +192,37 @@ with col1:
     fig_p, ax_p = plt.subplots(figsize=(5,5))
     ax_p.add_patch(patches.Rectangle((0, 0), pal_size, pal_size, color='gray', alpha=0.1))
     for b in boxes: ax_p.add_patch(patches.Rectangle((b[0], b[1]), b[2], b[3], edgecolor='black', facecolor='skyblue', alpha=0.8))
+    x_min_lim, x_max_lim, y_min_lim, y_max_lim = -50, pal_size+50, -50, pal_size+50
     if boxes:
         min_x, max_x = min(b[0] for b in boxes), max(b[0] + b[2] for b in boxes)
         min_y, max_y = min(b[1] for b in boxes), max(b[1] + b[3] for b in boxes)
-        gap_l, gap_r, gap_f, gap_b = min_x, max(0.0, pal_size-max_x), min_y, max(0.0, pal_size-max_y)
-        if gap_l > 5:
+        gap_l, gap_r, gap_f, gap_b = min_x, pal_size-max_x, min_y, pal_size-max_y
+        # 左の隙間 / はみ出し
+        if abs(gap_l) > 5:
+            lbl_l = f'+{abs(gap_l):.1f}' if gap_l < 0 else f'{gap_l:.1f}'
             ax_p.annotate('', xy=(0, pal_size/2), xytext=(min_x, pal_size/2), arrowprops=dict(arrowstyle='<->', color='red'))
-            ax_p.text(gap_l/2, pal_size/2, f'{gap_l:.1f}', color='red', fontsize=9, fontweight='bold', ha='center', backgroundcolor='white')
-        if gap_r > 5:
+            ax_p.text(min_x/2, pal_size/2, lbl_l, color='red', fontsize=9, fontweight='bold', ha='center', backgroundcolor='white')
+        # 右の隙間 / はみ出し
+        if abs(gap_r) > 5:
+            lbl_r = f'+{abs(gap_r):.1f}' if gap_r < 0 else f'{gap_r:.1f}'
             ax_p.annotate('', xy=(max_x, pal_size/2), xytext=(pal_size, pal_size/2), arrowprops=dict(arrowstyle='<->', color='red'))
-            ax_p.text(pal_size - gap_r/2, pal_size/2, f'{gap_r:.1f}', color='red', fontsize=9, fontweight='bold', ha='center', backgroundcolor='white')
-        if gap_f > 5:
+            ax_p.text((max_x + pal_size)/2, pal_size/2, lbl_r, color='red', fontsize=9, fontweight='bold', ha='center', backgroundcolor='white')
+        # 手前の隙間 / はみ出し
+        if abs(gap_f) > 5:
+            lbl_f = f'+{abs(gap_f):.1f}' if gap_f < 0 else f'{gap_f:.1f}'
             ax_p.annotate('', xy=(pal_size/2, 0), xytext=(pal_size/2, min_y), arrowprops=dict(arrowstyle='<->', color='red'))
-            ax_p.text(pal_size/2, gap_f/2, f'{gap_f:.1f}', color='red', fontsize=9, fontweight='bold', va='center', backgroundcolor='white')
-        if gap_b > 5:
+            ax_p.text(pal_size/2, min_y/2, lbl_f, color='red', fontsize=9, fontweight='bold', va='center', ha='center', backgroundcolor='white')
+        # 奥の隙間 / はみ出し
+        if abs(gap_b) > 5:
+            lbl_b = f'+{abs(gap_b):.1f}' if gap_b < 0 else f'{gap_b:.1f}'
             ax_p.annotate('', xy=(pal_size/2, max_y), xytext=(pal_size/2, pal_size), arrowprops=dict(arrowstyle='<->', color='red'))
-            ax_p.text(pal_size/2, pal_size - gap_b/2, f'{gap_b:.1f}', color='red', fontsize=9, fontweight='bold', va='center', backgroundcolor='white')
-    ax_p.set_xlim(-50, pal_size+50); ax_p.set_ylim(-50, pal_size+50); ax_p.set_aspect('equal'); ax_p.axis('off'); st.pyplot(fig_p)
+            ax_p.text(pal_size/2, (max_y + pal_size)/2, lbl_b, color='red', fontsize=9, fontweight='bold', va='center', ha='center', backgroundcolor='white')
+        # はみ出し時に図の表示範囲を広げる
+        x_min_lim = min(-50, min_x - 80)
+        x_max_lim = max(pal_size+50, max_x + 80)
+        y_min_lim = min(-50, min_y - 80)
+        y_max_lim = max(pal_size+50, max_y + 80)
+    ax_p.set_xlim(x_min_lim, x_max_lim); ax_p.set_ylim(y_min_lim, y_max_lim); ax_p.set_aspect('equal'); ax_p.axis('off'); st.pyplot(fig_p)
 
 with col2:
     st.write("#### 側面図")
