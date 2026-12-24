@@ -149,9 +149,9 @@ else:
     st.divider(); st.subheader("1️⃣ カートン直接入力")
     c1, c2 = st.columns(2)
     with c1:
-        g_h = st.number_input("カートン 高さ(H)", value=320.0, step=0.1, format="%.1f", key="c1_gh")
-        g_w = st.number_input("カートン 横幅(W)", value=420.0, step=0.1, format="%.1f", key="c1_gw")
         g_d = st.number_input("カートン 縦(D)", value=220.0, step=0.1, format="%.1f", key="c1_gd")
+        g_w = st.number_input("カートン 横幅(W)", value=420.0, step=0.1, format="%.1f", key="c1_gw")
+        g_h = st.number_input("カートン 高さ(H)", value=320.0, step=0.1, format="%.1f", key="c1_gh")
         total_qty = st.number_input("総入り数", value=20, key="c1_qty")
         total_kg = st.number_input("総重量(kg)", value=0.0, step=0.1, format="%.1f", key="c1_kg")
         st.info(f"カートン外寸: H{g_h:.1f} x W{g_w:.1f} x 縦(D){g_d:.1f}")
