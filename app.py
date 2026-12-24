@@ -171,6 +171,7 @@ num_h = int(h_limit // p_h) if p_h > 0 else 0
 pattern = st.selectbox("積み付け方", ["棒積み", "3つ組", "4つ組（風車組）", "5つ組", "6つ組"], key="pal_patt")
 
 boxes, cpl = [], 0
+long_e, short_e = max(p_w, p_d), min(p_w, p_d)
 if pattern == "棒積み":
     nx = int(pal_size // p_w) if p_w > 0 else 0
     ny = int(pal_size // p_d) if p_d > 0 else 0
@@ -178,12 +179,13 @@ if pattern == "棒積み":
     for i in range(nx):
         for j in range(ny): boxes.append((off_x + i*p_w, off_y + j*p_d, p_w, p_d)); cpl += 1
 elif pattern == "3つ組":
-    bw, bd = p_w * 2 + p_d, max(p_w, p_d)
+    # 長面1箱の横に短面2箱が噛み合うレンガ状配置
+    bw, bd = long_e + short_e, max(long_e, short_e * 2)
     off_x, off_y = (pal_size - bw)/2, (pal_size - bd)/2
     boxes = [
-        (off_x, off_y, p_w, p_d),
-        (off_x + p_w, off_y, p_w, p_d),
-        (off_x + p_w * 2, off_y, p_d, p_w),
+        (off_x, off_y, long_e, bd),
+        (off_x + long_e, off_y, short_e, short_e),
+        (off_x + long_e, off_y + short_e, short_e, short_e),
     ]
     cpl = 3
 elif pattern == "4つ組（風車組）":
@@ -192,11 +194,17 @@ elif pattern == "4つ組（風車組）":
     boxes = [(off_x, off_y, p_w, p_d), (off_x + p_w, off_y, p_d, p_w), (off_x + p_d, off_y + p_w, p_w, p_d), (off_x, off_y + p_d, p_d, p_w)]
     cpl = 4
 elif pattern == "5つ組":
-    bw, bd = p_w * 3, p_d * 2
+    # 長面2箱＋短面3箱がレンガ状に噛み合う配置
+    row_h = max(short_e, long_e * 0.6)
+    bw = max(long_e * 2, short_e * 3)
+    bd = row_h * 2
     off_x, off_y = (pal_size - bw)/2, (pal_size - bd)/2
     boxes = [
-        (off_x, off_y, p_w, p_d), (off_x + p_w, off_y, p_w, p_d), (off_x + p_w * 2, off_y, p_w, p_d),
-        (off_x, off_y + p_d, p_w, p_d), (off_x + p_w, off_y + p_d, p_w, p_d),
+        (off_x, off_y, long_e, row_h),
+        (off_x + long_e, off_y, long_e, row_h),
+        (off_x, off_y + row_h, short_e, row_h),
+        (off_x + short_e, off_y + row_h, short_e, row_h),
+        (off_x + short_e * 2, off_y + row_h, short_e, row_h),
     ]
     cpl = 5
 else:
