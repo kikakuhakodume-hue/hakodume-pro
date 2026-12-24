@@ -142,6 +142,7 @@ elif start_point == "インナーサイズを直接入力":
         total_qty = (cq_d * cq_w * cq_h) * i_qty
         total_kg = (total_qty * v_weight) / 1000.0
         st.info(f"カートン外寸: H{g_h:.1f} x W{g_w:.1f} x 縦(D){g_d:.1f}")
+        st.metric("📦 カートン総入り数", f"{total_qty} 個")
         st.metric("⚖️ 総重量", f"{total_kg:.1f} kg")
     with c4: draw_3d_box_with_size(inn_h, inn_w, inn_d, cq_h, cq_w, cq_d, "green", b2_d_plus, b2_w_plus, b2_h_plus, is_main_chart=True)
 
