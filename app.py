@@ -161,10 +161,7 @@ else:
 # 4️⃣ パレット積載シミュレーション
 # ==========================================
 st.divider(); st.header("4️⃣ パレット積載シミュレーション")
-l_orient = st.radio("底面を選択", [f"天天地地 (W{g_w:.1f}x縦(D){g_d:.1f})", f"横倒し (W{g_w:.1f}xH{g_h:.1f})", f"縦倒し (縦(D){g_d:.1f}xH{g_h:.1f})"], key="pal_orient")
-if "天天地地" in l_orient: p_w, p_d, p_h = g_w, g_d, g_h
-elif "横倒し" in l_orient: p_w, p_d, p_h = g_w, g_h, g_d
-else: p_w, p_d, p_h = g_d, g_h, g_w
+p_w, p_d, p_h = g_w, g_d, g_h
 
 pal_size, h_limit = 1100.0, 1600.0
 num_h = int(h_limit // p_h) if p_h > 0 else 0
