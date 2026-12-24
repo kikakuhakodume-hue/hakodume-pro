@@ -102,9 +102,9 @@ if start_point == "商品サイズから設計":
     st.subheader("3️⃣ カートン設計")
     c5, c6 = st.columns(2)
     with c5:
-        cq_h = st.number_input("インナー積み数(H)", value=2, key="a3_cqh")
-        cq_w = st.number_input("インナー並び横(W)", value=1, key="a3_cqw")
         cq_d = st.number_input("インナー並び縦(D)", value=2, key="a3_cqd")
+        cq_w = st.number_input("インナー並び横(W)", value=1, key="a3_cqw")
+        cq_h = st.number_input("インナー積み数(H)", value=2, key="a3_cqh")
         lb1, lb2, lb3 = st.columns(3)
         with lb1: c_plus_h = st.number_input("高さ(H)＋", value=10.0, step=0.1, format="%.1f", key="a3_cph")
         with lb2: c_plus_w = st.number_input("横幅(W)＋", value=10.0, step=0.1, format="%.1f", key="a3_cpw")
@@ -130,9 +130,9 @@ elif start_point == "インナーサイズを直接入力":
     st.subheader("2️⃣ カートン設計")
     c3, c4 = st.columns(2)
     with c3:
-        cq_h = st.number_input("インナー積み数(H)", value=2, key="b2_cqh")
-        cq_w = st.number_input("インナー並び横(W)", value=1, key="b2_cqw")
         cq_d = st.number_input("インナー並び縦(D)", value=2, key="b2_cqd")
+        cq_w = st.number_input("インナー並び横(W)", value=1, key="b2_cqw")
+        cq_h = st.number_input("インナー積み数(H)", value=2, key="b2_cqh")
         lb4, lb5, lb6 = st.columns(3)
         with lb4: b2_h_plus = st.number_input("高さ(H)＋", value=10.0, step=0.1, format="%.1f", key="b2_cph_val")
         with lb5: b2_w_plus = st.number_input("横幅(W)＋", value=10.0, step=0.1, format="%.1f", key="b2_cpw_val")
@@ -178,7 +178,6 @@ if pattern == "ブロック積み":
     for i in range(nx):
         for j in range(ny): boxes.append((off_x + i*p_w, off_y + j*p_d, p_w, p_d)); cpl += 1
 elif pattern == "3つ組":
-    # 3箱をL字/横並びで組む配置
     bw, bd = p_w * 2 + p_d, max(p_w, p_d)
     off_x, off_y = (pal_size - bw)/2, (pal_size - bd)/2
     boxes = [
@@ -193,7 +192,6 @@ elif pattern == "4つ組（風車組）":
     boxes = [(off_x, off_y, p_w, p_d), (off_x + p_w, off_y, p_d, p_w), (off_x + p_d, off_y + p_w, p_w, p_d), (off_x, off_y + p_d, p_d, p_w)]
     cpl = 4
 elif pattern == "5つ組":
-    # 3×2 のうち1枠を空けた5箱配置
     bw, bd = p_w * 3, p_d * 2
     off_x, off_y = (pal_size - bw)/2, (pal_size - bd)/2
     boxes = [
@@ -202,7 +200,6 @@ elif pattern == "5つ組":
     ]
     cpl = 5
 elif pattern == "6つ組":
-    # 3×2 ブロック配置
     bw, bd = p_w * 3, p_d * 2
     off_x, off_y = (pal_size - bw)/2, (pal_size - bd)/2
     boxes = [
@@ -239,7 +236,7 @@ with col1:
         if abs(gap_b) > 5:
             lbl_b = f'+{abs(gap_b):.1f}' if gap_b < 0 else f'{gap_b:.1f}'
             ax_p.annotate('', xy=(pal_size/2, max_y), xytext=(pal_size/2, pal_size), arrowprops=dict(arrowstyle='<->', color='red'))
-            ax_p.text(pal_size/2, (max_y + pal_size)/2, lbl_b, color='red', fontsize=9, fontweight='bold', va='center', backgroundcolor='white')
+            ax_p.text(pal_size/2, (max_y + pal_size)/2, lbl_b, color='red', fontsize=9, fontweight='bold', va='center', ha='center', backgroundcolor='white')
         x_min_lim = min(-50, min_x - 80)
         x_max_lim = max(pal_size+50, max_x + 80)
         y_min_lim = min(-50, min_y - 80)
