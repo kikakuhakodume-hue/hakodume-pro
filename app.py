@@ -168,60 +168,49 @@ else: p_w, p_d, p_h = g_d, g_h, g_w
 
 pal_size, h_limit = 1100.0, 1600.0
 num_h = int(h_limit // p_h) if p_h > 0 else 0
-pattern = st.selectbox("積み付け方", ["ブロック積み", "風車積み", "窓積み", "組数チェック指定"], key="pal_patt")
-
-# 組数指定チェックボックス（排他的に1つ選択してその配置図を出す）
-chk_c1, chk_c2, chk_c3, chk_c4 = st.columns(4)
-with chk_c1: c3 = st.checkbox("3つ組", key="pal_c3")
-with chk_c2: c4 = st.checkbox("4つ組（風車組）", key="pal_c4")
-with chk_c3: c5 = st.checkbox("5つ組", key="pal_c5")
-with chk_c4: c6 = st.checkbox("6つ組", key="pal_c6")
-
-selected_group = None
-if c3: selected_group = "3つ組"
-elif c4: selected_group = "4つ組（風車組）"
-elif c5: selected_group = "5つ組"
-elif c6: selected_group = "6つ組"
-
-def make_group_layout(kind, w, d, pal):
-    # パレット中央基準で「N箱を1組」とした配置を返す
-    if kind == "3つ組":
-        # 縦2・横1（または横2・縦1）で収まりやすいL字系
-        bw, bd = w * 2 + d, max(w, d)
-        ox, oy = (pal - bw) / 2, (pal - bd) / 2
-        return [(ox, oy, w, d), (ox + w, oy, w, d), (ox + w * 2, oy, d, w)], 3
-    if kind == "4つ組（風車組）":
-        bw, bd = w + d, w + d
-        ox, oy = (pal - bw) / 2, (pal - bd) / 2
-        return [(ox, oy, w, d), (ox + w, oy, d, w), (ox + d, oy + w, w, d), (ox, oy + d, d, w)], 4
-    if kind == "5つ組":
-        # 2×2＋中央/端の5箱配置
-        bw, bd = w * 3, d * 2
-        ox, oy = (pal - bw) / 2, (pal - bd) / 2
-        return [
-            (ox, oy, w, d), (ox + w, oy, w, d), (ox + w * 2, oy, w, d),
-            (ox, oy + d, w, d), (ox + w, oy + d, w, d),
-        ], 5
-    # 6つ組：3×2
-    bw, bd = w * 3, d * 2
-    ox, oy = (pal - bw) / 2, (pal - bd) / 2
-    return [
-        (ox + c * w, oy + r * d, w, d)
-        for r in range(2) for c in range(3)
-    ], 6
+pattern = st.selectbox("積み付け方", ["ブロック積み", "3つ組", "4つ組（風車組）", "5つ組", "6つ組", "窓積み"], key="pal_patt")
 
 boxes, cpl = [], 0
-if selected_group is not None:
-    boxes, cpl = make_group_layout(selected_group, p_w, p_d, pal_size)
-elif pattern == "ブロック積み":
+if pattern == "ブロック積み":
     nx = int(pal_size // p_w) if p_w > 0 else 0
     ny = int(pal_size // p_d) if p_d > 0 else 0
     off_x, off_y = (pal_size - nx*p_w)/2, (pal_size - ny*p_d)/2
     for i in range(nx):
         for j in range(ny): boxes.append((off_x + i*p_w, off_y + j*p_d, p_w, p_d)); cpl += 1
-elif pattern == "風車積み":
-    boxes, cpl = make_group_layout("4つ組（風車組）", p_w, p_d, pal_size)
-elif pattern == "窓積み":
+elif pattern == "3つ組":
+    # 3箱をL字/横並びで組む配置
+    bw, bd = p_w * 2 + p_d, max(p_w, p_d)
+    off_x, off_y = (pal_size - bw)/2, (pal_size - bd)/2
+    boxes = [
+        (off_x, off_y, p_w, p_d),
+        (off_x + p_w, off_y, p_w, p_d),
+        (off_x + p_w * 2, off_y, p_d, p_w),
+    ]
+    cpl = 3
+elif pattern == "4つ組（風車組）":
+    block_w, block_d = p_w + p_d, p_w + p_d
+    off_x, off_y = (pal_size - block_w)/2, (pal_size - block_d)/2
+    boxes = [(off_x, off_y, p_w, p_d), (off_x + p_w, off_y, p_d, p_w), (off_x + p_d, off_y + p_w, p_w, p_d), (off_x, off_y + p_d, p_d, p_w)]
+    cpl = 4
+elif pattern == "5つ組":
+    # 3×2 のうち1枠を空けた5箱配置
+    bw, bd = p_w * 3, p_d * 2
+    off_x, off_y = (pal_size - bw)/2, (pal_size - bd)/2
+    boxes = [
+        (off_x, off_y, p_w, p_d), (off_x + p_w, off_y, p_w, p_d), (off_x + p_w * 2, off_y, p_w, p_d),
+        (off_x, off_y + p_d, p_w, p_d), (off_x + p_w, off_y + p_d, p_w, p_d),
+    ]
+    cpl = 5
+elif pattern == "6つ組":
+    # 3×2 ブロック配置
+    bw, bd = p_w * 3, p_d * 2
+    off_x, off_y = (pal_size - bw)/2, (pal_size - bd)/2
+    boxes = [
+        (off_x + c * p_w, off_y + r * p_d, p_w, p_d)
+        for r in range(2) for c in range(3)
+    ]
+    cpl = 6
+else:
     boxes = [(0,0,p_w,p_d), (pal_size-p_w,0,p_w,p_d), (0,pal_size-p_d,p_w,p_d), (pal_size-p_w,pal_size-p_d,p_w,p_d)]; cpl = 4
 
 col1, col2, col3 = st.columns([1, 0.8, 1])
