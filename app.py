@@ -179,14 +179,14 @@ if pattern == "棒積み":
     for i in range(nx):
         for j in range(ny): boxes.append((off_x + i*p_w, off_y + j*p_d, p_w, p_d)); cpl += 1
 elif pattern == "3つ組":
-    # 1箱は長面を内側（上側2箱側）へ、残り2箱は短面を内側（下側1箱側）へ向けたレンガ状配置
+    # 実寸ベース：長面(long_e)を内側へ向けた1箱 + 短面(short_e)を内側へ向けた2箱
     bw = max(long_e, short_e * 2)
     bd = short_e + long_e
     off_x, off_y = (pal_size - bw)/2, (pal_size - bd)/2
     boxes = [
-        (off_x + (bw - long_e)/2, off_y, long_e, short_e),                   # 長面を内側に向ける1箱
-        (off_x + (bw - short_e * 2)/2, off_y + short_e, short_e, long_e),    # 短面を内側に向ける箱1
-        (off_x + (bw - short_e * 2)/2 + short_e, off_y + short_e, short_e, long_e),  # 短面を内側に向ける箱2
+        (off_x + (bw - long_e)/2, off_y, long_e, short_e),
+        (off_x + (bw - short_e * 2)/2, off_y + short_e, short_e, long_e),
+        (off_x + (bw - short_e * 2)/2 + short_e, off_y + short_e, short_e, long_e),
     ]
     cpl = 3
 elif pattern == "4つ組（風車組）":
@@ -195,17 +195,16 @@ elif pattern == "4つ組（風車組）":
     boxes = [(off_x, off_y, p_w, p_d), (off_x + p_w, off_y, p_d, p_w), (off_x + p_d, off_y + p_w, p_w, p_d), (off_x, off_y + p_d, p_d, p_w)]
     cpl = 4
 elif pattern == "5つ組":
-    # 長面2箱＋短面3箱がレンガ状に噛み合う配置
-    row_h = max(short_e, long_e * 0.6)
+    # 実寸ベース：上段に長面2箱(long_e×short_e)、下段に短面3箱(short_e×long_e)を噛み合わせ
     bw = max(long_e * 2, short_e * 3)
-    bd = row_h * 2
+    bd = short_e + long_e
     off_x, off_y = (pal_size - bw)/2, (pal_size - bd)/2
     boxes = [
-        (off_x, off_y, long_e, row_h),
-        (off_x + long_e, off_y, long_e, row_h),
-        (off_x, off_y + row_h, short_e, row_h),
-        (off_x + short_e, off_y + row_h, short_e, row_h),
-        (off_x + short_e * 2, off_y + row_h, short_e, row_h),
+        (off_x + (bw - long_e * 2)/2, off_y, long_e, short_e),
+        (off_x + (bw - long_e * 2)/2 + long_e, off_y, long_e, short_e),
+        (off_x + (bw - short_e * 3)/2, off_y + short_e, short_e, long_e),
+        (off_x + (bw - short_e * 3)/2 + short_e, off_y + short_e, short_e, long_e),
+        (off_x + (bw - short_e * 3)/2 + short_e * 2, off_y + short_e, short_e, long_e),
     ]
     cpl = 5
 else:
@@ -222,7 +221,26 @@ with col1:
     st.write("#### 俯瞰図")
     fig_p, ax_p = plt.subplots(figsize=(5,5))
     ax_p.add_patch(patches.Rectangle((0, 0), pal_size, pal_size, color='gray', alpha=0.1))
-    for b in boxes: ax_p.add_patch(patches.Rectangle((b[0], b[1]), b[2], b[3], edgecolor='black', facecolor='skyblue', alpha=0.8))
+    for b in boxes:
+        bx, by, bw_box, bd_box = b
+        is_long_w = bw_box >= bd_box
+        face_col = 'skyblue' if is_long_w else '#9fd8cb'
+        ax_p.add_patch(patches.Rectangle((bx, by), bw_box, bd_box, edgecolor='black', facecolor=face_col, alpha=0.85, linewidth=1.0))
+        # 長辺側の縁を太線で強調（短面・長面の向きを視覚化）
+        if is_long_w:
+            ax_p.plot([bx, bx + bw_box], [by, by], color='#1f4e78', linewidth=2.5)
+            ax_p.plot([bx, bx + bw_box], [by + bd_box, by + bd_box], color='#1f4e78', linewidth=2.5)
+        else:
+            ax_p.plot([bx, bx], [by, by + bd_box], color='#1f4e78', linewidth=2.5)
+            ax_p.plot([bx + bw_box, bx + bw_box], [by, by + bd_box], color='#1f4e78', linewidth=2.5)
+        # 各箱に実寸（横×縦）と長/短の目安を表示
+        orient_tag = "L-W" if abs(bw_box - long_e) < abs(bd_box - long_e) else "L-D"
+        if bw_box >= 60 and bd_box >= 45:
+            ax_p.text(
+                bx + bw_box/2, by + bd_box/2,
+                f"{bw_box:.0f}x{bd_box:.0f}\n({orient_tag})",
+                fontsize=6.5, ha='center', va='center', color='#111111', fontweight='bold'
+            )
     x_min_lim, x_max_lim, y_min_lim, y_max_lim = -50, pal_size+50, -50, pal_size+50
     if boxes:
         min_x, max_x = min(b[0] for b in boxes), max(b[0] + b[2] for b in boxes)
@@ -249,6 +267,7 @@ with col1:
         y_min_lim = min(-50, min_y - 80)
         y_max_lim = max(pal_size+50, max_y + 80)
     ax_p.set_xlim(x_min_lim, x_max_lim); ax_p.set_ylim(y_min_lim, y_max_lim); ax_p.set_aspect('equal'); ax_p.axis('off'); st.pyplot(fig_p)
+    st.caption(f"基準：長辺 {long_e:.1f} mm / 短辺 {short_e:.1f} mm（太線＝長辺側、`L-W`＝横長、`L-D`＝縦長）")
 
 with col2:
     st.write("#### 側面図")
