@@ -122,9 +122,9 @@ elif start_point == "インナーサイズを直接入力":
     with c1:
         i_qty = st.number_input("入り数", value=10, key="b1_qty")
         v_weight = st.number_input("重量(g)", value=0.0, step=1.0, format="%.1f", key="b1_w")
-        inn_h = st.number_input("インナー 高さ(H)", value=150.0, step=0.1, format="%.1f", key="b1_ih")
-        inn_w = st.number_input("インナー 横幅(W)", value=200.0, step=0.1, format="%.1f", key="b1_iw")
         inn_d = st.number_input("インナー 縦(D)", value=100.0, step=0.1, format="%.1f", key="b1_id")
+        inn_w = st.number_input("インナー 横幅(W)", value=200.0, step=0.1, format="%.1f", key="b1_iw")
+        inn_h = st.number_input("インナー 高さ(H)", value=150.0, step=0.1, format="%.1f", key="b1_ih")
     with c2: draw_3d_box_with_size(inn_h, inn_w, inn_d, 1, 1, 1, "orange", 0, 0, 0, is_main_chart=True)
     
     st.subheader("2️⃣ カートン設計")
